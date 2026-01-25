@@ -1,0 +1,33 @@
+function calculateSubtotal(items) {
+  return items.reduce((sum, item) => {
+    const price = Number(item.price);       // keeps decimals
+    const quantity = Number(item.quantity); // safe if quantity comes as string
+
+    return sum + price * quantity;
+  }, 0);
+}
+
+function calculateTotal(items, options = {}) {
+  const subtotal = calculateSubtotal(items);
+  const discountRate = options.discount || 0; // percent (e.g., 10 = 10%)
+  const taxRate = options.taxRate || 0;       // decimal (e.g., 0.1 = 10%)
+
+  const discountAmount = subtotal * (discountRate / 100);
+  const taxed = (subtotal - discountAmount) * (1 + taxRate);
+
+  return Math.round(taxed * 100) / 100;
+}
+
+module.exports = {
+  calculateSubtotal,
+  calculateTotal
+};
+
+
+# Fix Notes
+
+## Root cause
+`calculateSubtotal` used `parseInt(item.price, 10)`, which truncates decimal prices (e.g., 19.99 -> 19). This caused subtotal/total calculations to be too low.
+
+## Fix
+Replaced `parseInt` with `Number()` to preserve decimals when multiplying by quantity. Left total rounding logic as-is.
